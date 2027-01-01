@@ -4,7 +4,12 @@ Python-based nutrition and physical activity tracker, designed around Vietnamese
 
 ## Status
 
-Phase 1 — project setup. The application currently contains a starter Streamlit page; nutrition calculations, data ingestion, persistence, authentication and analytics will be implemented in subsequent phases.
+Phase 4 — Python backend implemented and offline-tested (9 tests passed). The Neon PostgreSQL database has 12 tables, 1 view, 139 food records, 146 portions, 13 source records and 15 activity records. Live Python-to-Neon integration, authentication and the Streamlit UI are still pending.
+
+- [Database ERD](ERD_DATABASE.md)
+- [Database bootstrap SQL](bootstrap_v1.sql)
+- [Backend setup, API and limitations](BACKEND.md)
+- [Backend implementation](backend.py) and [offline tests](test_backend.py)
 
 ## Planned features
 
@@ -40,7 +45,7 @@ cp .env.example .env
 streamlit run app.py
 ```
 
-No database or API credentials are needed for the Phase 1 starter page.
+The starter Streamlit page does not need a database URL yet. For the backend, set `DATABASE_URL` privately in `.env` and run `python backend.py` for a read-only connection check. Run `python -m unittest -v test_backend` for offline tests. Never commit secrets.
 
 ## Planned structure
 
