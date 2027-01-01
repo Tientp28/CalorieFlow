@@ -4,12 +4,13 @@ Python-based nutrition and physical activity tracker, designed around Vietnamese
 
 ## Status
 
-Phase 4 — Python backend implemented and offline-tested (9 tests passed). The Neon PostgreSQL database has 12 tables, 1 view, 139 food records, 146 portions, 13 source records and 15 activity records. Live Python-to-Neon integration, authentication and the Streamlit UI are still pending.
+Phase 5–6 — Streamlit MVP and in-app notices implemented; 15 offline tests passed. Neon holds 12 tables, 1 view, 139 food records, 146 portions, 13 source records and 15 activities. Notification migration verified on Neon. Demo sessions use a disposable SQLite database; live Python-to-Neon connection, OIDC and browser UI still require end-to-end verification.
 
+- [App setup and demo](APP.md)
 - [Database ERD](ERD_DATABASE.md)
-- [Database bootstrap SQL](bootstrap_v1.sql)
+- [Database bootstrap SQL](bootstrap_v1.sql) and [notification migration](migration_v2.sql)
 - [Backend setup, API and limitations](BACKEND.md)
-- [Backend implementation](backend.py) and [offline tests](test_backend.py)
+- [Backend implementation](backend.py), [backend tests](test_backend.py) and [app support tests](test_app_support.py)
 
 ## Planned features
 
@@ -45,7 +46,7 @@ cp .env.example .env
 streamlit run app.py
 ```
 
-The starter Streamlit page does not need a database URL yet. For the backend, set `DATABASE_URL` privately in `.env` and run `python backend.py` for a read-only connection check. Run `python -m unittest -v test_backend` for offline tests. Never commit secrets.
+No database credentials are needed for demo mode. Set `DATABASE_URL` privately and configure OIDC for persistent mode; see [APP.md](APP.md). Run `python -m unittest -v test_backend test_app_support` for all offline tests. Never commit secrets.
 
 ## Planned structure
 
