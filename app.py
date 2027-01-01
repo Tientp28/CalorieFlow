@@ -8,6 +8,7 @@ import pandas as pd
 import streamlit as st
 from backend import BackendError, CalorieFlow, SQLAlchemyDatabase
 from app_support import DemoDatabase, Notices, contextual_notices, trusted_subject, weekly_summary
+from energy_profile import render_profile
 
 st.set_page_config(page_title='CalorieFlow', page_icon='🌿', layout='wide')
 TZ=ZoneInfo('Asia/Ho_Chi_Minh')
@@ -119,6 +120,9 @@ known=[r for r in summary['activity_logs'] if r['estimated_kcal'] is not None]
 c.metric('Ước tính từ hoạt động đã ghi',f"{fmt(summary['activity_kcal_known'])} kcal" if known else 'Chưa ước tính')
 if summary['activity_estimates_missing']: st.caption(f"{summary['activity_estimates_missing']} hoạt động chưa có dữ liệu năng lượng; mục trên chỉ cộng các ước tính đã biết.")
 
+weekly=weekly_summary(cf,uid,day)
+trend_notice=render_profile(st,cf,uid,day,local_at(day,entry_time),action,fmt,energy,weekly,demo=not logged_in)
+
 home,food,recipe,activity,inbox=st.tabs(['Tổng quan','Món ăn','Công thức','Vận động','Thông báo'])
 with home:
     st.subheader('Nhật ký ăn uống')
@@ -139,7 +143,7 @@ with home:
         if delete.button('Xóa',key=f"del_activity_{row['activity_log_id']}"):
             action(lambda:cf.delete_activity_log(uid,row['activity_log_id']),'Đã xóa hoạt động.')
     with st.expander('Xu hướng 7 ngày',expanded=True):
-        trend=pd.DataFrame(weekly_summary(cf,uid,day)).set_index('date')
+        trend=pd.DataFrame(weekly).set_index('date')
         st.caption('Khoảng năng lượng từ nhật ký ăn uống (ngày thiếu dữ liệu để trống).')
         if trend[['intake_min','intake_max']].notna().any().any():
             st.line_chart(trend[['intake_min','intake_max']].rename(columns={'intake_min':'Ước tính thấp','intake_max':'Ước tính cao'}))
@@ -217,6 +221,7 @@ with activity:
 
 with inbox:
     st.subheader('Thông báo nhật ký')
+    st.info(trend_notice+' · Dựa trên lịch sử cân nặng đã ghi, không kết luận từ calo trong ngày.')
     for _,message in contextual_notices(summary): st.info(message)
     if st.button('Lưu thông báo cho ngày đã chọn'):
         action(lambda:notices.refresh(uid,day,summary),'Đã đồng bộ thông báo.')
