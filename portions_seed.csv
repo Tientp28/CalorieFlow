@@ -1,0 +1,11 @@
+portion_id,food_id,portion_name,grams,portion_source
+P001,F001,Nửa chén,75,editable_household_estimate
+P002,F001,Chén thường,150,editable_household_estimate
+P003,F001,Chén đầy,200,editable_household_estimate
+P004,F002,100 g,100,metric
+P005,F003,100 g,100,metric
+P006,F004,100 g,100,metric
+P007,F005,Muỗng cà phê,4.5,editable_household_estimate
+P008,F005,Muỗng canh,13.5,editable_household_estimate
+P009,F006,Quả vừa (phần ăn được),118,editable_household_estimate
+P010,F007,Quả (bỏ vỏ),50,editable_household_estimate

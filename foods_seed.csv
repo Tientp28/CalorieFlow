@@ -1,0 +1,8 @@
+food_id,name_vi,name_en,food_type,state,kcal_per_100g,fdc_id,source_url,verification
+F001,Cơm trắng chín,Rice white long-grain enriched cooked,BASIC,cooked,130,168878,https://spicesimmersite.com/reference/food/168878,USDA_SR_LEGACY_MIRROR
+F002,Ức gà sống không da,Chicken breast skinless boneless raw,INGREDIENT,raw,120,171077,https://spicesimmersite.com/reference/food/171077,USDA_SR_LEGACY_MIRROR
+F003,Ức gà nướng không da,Chicken breast meat only roasted,INGREDIENT,cooked,165,171477,https://spicesimmersite.com/reference/food/171477,USDA_SR_LEGACY_MIRROR
+F004,Nấm mỡ sống,Mushrooms white raw,INGREDIENT,raw,22,169251,https://spicesimmersite.com/reference/food/169251,USDA_SR_LEGACY_MIRROR
+F005,Dầu đậu nành,Soybean oil salad or cooking,INGREDIENT,as_sold,884,171411,https://spicesimmersite.com/reference/food/171411,USDA_SR_LEGACY_MIRROR
+F006,Chuối sống,Bananas raw,BASIC,raw,89,173944,https://files.givewell.org/files/DWDA%202009/Interventions/Salt_Substitution/US_Department_of_Agriculture_FoodData_Central_Nutrition_information_for_raw_banana_accessed_December_18_2020.pdf,USDA_SR_LEGACY_ARCHIVE
+F007,Trứng gà luộc,Egg whole hard-boiled,BASIC,cooked,155,,https://www.ars.usda.gov/ARSUserFiles/80400525/Data/SR/SR28/reports/sr28fg01.pdf,USDA_SR28_NDB_01129

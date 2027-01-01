@@ -1,0 +1,10 @@
+name_vi,food_type,default_unit,status
+Phở bò,PREPARED,tô,needs_verified_recipe_or_source
+Bún bò Huế,PREPARED,tô,needs_verified_recipe_or_source
+Cơm tấm sườn,PREPARED,đĩa,needs_verified_recipe_or_source
+Bánh mì thịt,PREPARED,ổ,needs_verified_recipe_or_source
+Bún thịt nướng,PREPARED,tô,needs_verified_recipe_or_source
+Ức gà xào nấm,PREPARED,phần,needs_verified_recipe_or_source
+Thịt kho trứng,PREPARED,phần,needs_verified_recipe_or_source
+Canh rau,PREPARED,chén,needs_verified_recipe_or_source
+Rau luộc,PREPARED,đĩa,needs_verified_recipe_or_source
