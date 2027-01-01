@@ -15,6 +15,40 @@ LEVELS={'light':'Chủ yếu ngồi / vận động nhẹ','moderate':'Vận đ�
 TREND_LABELS={'insufficient':'Chưa đủ dữ liệu cân nặng','stable':'Xu hướng cân nặng ổn định',
               'decreasing':'Xu hướng cân nặng giảm','increasing':'Xu hướng cân nặng tăng'}
 
+BALANCE_LABELS={
+    'no_profile':'Chưa có ước tính nhu cầu năng lượng mỗi ngày',
+    'no_intake':'Chưa có nhật ký ăn uống cho ngày đã chọn',
+    'below':'Năng lượng đã ghi nhận thấp hơn khoảng nhu cầu tham khảo',
+    'within':'Năng lượng đã ghi nhận nằm trong khoảng nhu cầu tham khảo',
+    'above':'Năng lượng đã ghi nhận cao hơn khoảng nhu cầu tham khảo',
+    'overlap':'Khoảng năng lượng đã ghi nhận giao với khoảng nhu cầu tham khảo',
+}
+BALANCE_NOTE=('So sánh nhật ký với nhu cầu ước tính cho cả ngày, không phải kết luận tăng/giảm cân. '
+              'Nhật ký có thể chưa đầy đủ; không cần ăn ít hơn hoặc tập bù để đạt một con số.')
+TREND_NOTE='Dựa trên số đo cân nặng thực tế, không dự báo từ calo trong ngày.'
+
+
+def daily_energy_balance(intake, needs):
+    """Compare estimated ranges, not a diet target or forecast. None means missing data."""
+    if intake is None: return 'no_intake'
+    if needs is None: return 'no_profile'
+    if intake.high < needs.low: return 'below'
+    if intake.low > needs.high: return 'above'
+    if intake.low >= needs.low and intake.high <= needs.high: return 'within'
+    return 'overlap'
+
+
+def render_energy_notices(st, balance_status, trend_status):
+    left,right=st.columns(2)
+    with left:
+        st.markdown('**Cân bằng năng lượng trong ngày**')
+        st.info(BALANCE_LABELS[balance_status])
+        st.caption(BALANCE_NOTE)
+    with right:
+        st.markdown('**Xu hướng cân nặng**')
+        st.info(TREND_LABELS[trend_status])
+        st.caption(TREND_NOTE)
+
 
 def energy_estimate(age,height_cm,weight_kg,sex,level):
     """Approximate resting expenditure and habitual daily expenditure for adults.
@@ -104,7 +138,7 @@ class ProfileService:
             return bool(tx.rows('DELETE FROM weight_logs WHERE user_id=:uid AND weight_log_id=:id RETURNING weight_log_id',uid=user_id,id=log_id))
 
 
-def render_profile(st,service,uid,day,entry_at,action,fmt,energy,weekly,*,demo):
+def render_profile(st,service,uid,day,entry_at,action,fmt,energy,weekly,summary,*,demo):
     """Sidebar data + dashboard summary. Failure in optional module cannot hide diary."""
     profiles=ProfileService(service)
     if demo: profiles.ensure_demo_schema()
@@ -112,7 +146,9 @@ def render_profile(st,service,uid,day,entry_at,action,fmt,energy,weekly,*,demo):
         profile=profiles.get(uid); rows=profiles.weights(uid,day,90)
     except Exception:
         st.warning('Chưa thể tải hồ sơ. Hãy kiểm tra migration_v3.sql nếu dùng Neon.')
-        return TREND_LABELS['insufficient']
+        balance_status=daily_energy_balance(summary['intake'] if summary['food_logs'] else None,None)
+        render_energy_notices(st,balance_status,'insufficient')
+        return balance_status,'insufficient'
     with st.sidebar.expander('Hồ sơ & cân nặng',expanded=not bool(profile)):
         st.caption('Tùy chọn, chỉ dùng để ước tính và quan sát xu hướng.')
         eligible=st.checkbox('Dùng ước tính dành cho người trưởng thành khỏe mạnh (19–78 tuổi, không mang thai/cho con bú)',key='energy_eligible')
@@ -136,14 +172,16 @@ def render_profile(st,service,uid,day,entry_at,action,fmt,energy,weekly,*,demo):
         try: est=energy_estimate(day.year-int(profile['birth_year']),profile['height_cm'],rows[-1]['weight_kg'],profile['estimate_sex'],profile['activity_level'])
         except (BackendError,TypeError,KeyError,ValueError): pass
     avg,n=mean_recorded(weekly)
+    needs=EnergyRange(round(est['tdee'].low/100)*100,round(est['tdee'].high/100)*100) if est else None
     c1,c2=st.columns(2)
-    c1.metric('TDEE tham khảo',energy(round(est['tdee'].low/100)*100,round(est['tdee'].high/100)*100) if est else 'Chưa ước tính')
+    c1.metric('Nhu cầu năng lượng mỗi ngày (ước tính)',energy(needs.low,needs.high) if needs else 'Chưa ước tính')
     c2.metric('Trung bình năng lượng đã ghi (7 ngày)',energy(avg.low,avg.high) if avg else 'Chưa ghi')
-    if est: c1.caption(f"REE ≈ {round(est['ree']/100)*100:,} kcal/ngày; TDEE đã bao gồm vận động thường ngày.")
+    if est: c1.caption(f"Năng lượng khi nghỉ ngơi ≈ {round(est['ree']/100)*100:,} kcal/ngày. Nhu cầu mỗi ngày đã bao gồm mức vận động thường ngày.")
     else: c1.caption('Tùy chọn: cập nhật hồ sơ và cân nặng thực tế ở thanh bên.')
     c2.caption(f'{n}/7 ngày có bản ghi; nhật ký một phần có thể thấp hơn thực tế.')
     status=weight_trend([(r['day'],r['weight_kg']) for r in rows],day)
-    st.info(TREND_LABELS[status]+'. Đây là mô tả dữ liệu đã đo, không dự báo tăng/giảm cân từ một ngày ăn uống.')
+    balance_status=daily_energy_balance(summary['intake'] if summary['food_logs'] else None,needs)
+    render_energy_notices(st,balance_status,status)
     with st.expander('Lịch sử cân nặng (tùy chọn)'):
         st.caption('So sánh trung vị hai tuần; cần ít nhất 2 ngày có số đo trong mỗi tuần. Ngưỡng ổn định là quy ước hiển thị, không phải đánh giá y khoa.')
         if rows:
@@ -151,4 +189,4 @@ def render_profile(st,service,uid,day,entry_at,action,fmt,energy,weekly,*,demo):
             last=rows[-1]
             if st.button('Xóa lần ghi gần nhất',key='delete_latest_weight'):
                 action(lambda:profiles.delete_weight(uid,last['weight_log_id']),'Đã xóa lần ghi cân nặng gần nhất.')
-    return TREND_LABELS[status]
+    return balance_status,status

@@ -8,7 +8,7 @@ import pandas as pd
 import streamlit as st
 from backend import BackendError, CalorieFlow, SQLAlchemyDatabase
 from app_support import DemoDatabase, Notices, contextual_notices, trusted_subject, weekly_summary
-from energy_profile import render_profile
+from energy_profile import render_profile, render_energy_notices
 
 st.set_page_config(page_title='CalorieFlow', page_icon='🌿', layout='wide')
 TZ=ZoneInfo('Asia/Ho_Chi_Minh')
@@ -121,7 +121,7 @@ c.metric('Ước tính từ hoạt động đã ghi',f"{fmt(summary['activity_kc
 if summary['activity_estimates_missing']: st.caption(f"{summary['activity_estimates_missing']} hoạt động chưa có dữ liệu năng lượng; mục trên chỉ cộng các ước tính đã biết.")
 
 weekly=weekly_summary(cf,uid,day)
-trend_notice=render_profile(st,cf,uid,day,local_at(day,entry_time),action,fmt,energy,weekly,demo=not logged_in)
+balance_status,trend_status=render_profile(st,cf,uid,day,local_at(day,entry_time),action,fmt,energy,weekly,summary,demo=not logged_in)
 
 home,food,recipe,activity,inbox=st.tabs(['Tổng quan','Món ăn','Công thức','Vận động','Thông báo'])
 with home:
@@ -221,7 +221,7 @@ with activity:
 
 with inbox:
     st.subheader('Thông báo nhật ký')
-    st.info(trend_notice+' · Dựa trên lịch sử cân nặng đã ghi, không kết luận từ calo trong ngày.')
+    render_energy_notices(st,balance_status,trend_status)
     for _,message in contextual_notices(summary): st.info(message)
     if st.button('Lưu thông báo cho ngày đã chọn'):
         action(lambda:notices.refresh(uid,day,summary),'Đã đồng bộ thông báo.')

@@ -2,8 +2,8 @@ import unittest
 from datetime import date,datetime,timedelta,timezone
 from decimal import Decimal
 from app_support import DemoDatabase
-from backend import CalorieFlow, BackendError
-from energy_profile import ProfileService,energy_estimate,mean_recorded,weight_trend
+from backend import CalorieFlow, BackendError, EnergyRange
+from energy_profile import ProfileService,energy_estimate,mean_recorded,weight_trend,daily_energy_balance
 
 class EnergyTests(unittest.TestCase):
     def test_adult_estimate(self):
@@ -14,6 +14,18 @@ class EnergyTests(unittest.TestCase):
     def test_average_missing(self):
         r,n=mean_recorded([{'intake_min':None,'intake_max':None},{'intake_min':1600,'intake_max':1800},{'intake_min':2000,'intake_max':2200}]); self.assertEqual(n,2); self.assertEqual(r.low,1800); self.assertEqual(r.high,2000)
         self.assertEqual(mean_recorded([]),(None,0))
+    def test_daily_energy_balance_ranges(self):
+        needs=EnergyRange(2100,2500)
+        for low,high,expected in [(1620,1820,'below'),(2100,2500,'within'),
+                                  (2501,2700,'above'),(2000,2200,'overlap'),
+                                  (2400,2600,'overlap'),(2000,2600,'overlap'),
+                                  (2100,2100,'within'),(2500,2500,'within'),
+                                  (1800,2100,'overlap'),(2500,2600,'overlap')]:
+            with self.subTest(low=low,high=high):
+                self.assertEqual(daily_energy_balance(EnergyRange(low,high),needs),expected)
+        self.assertEqual(daily_energy_balance(None,needs),'no_intake')
+        self.assertEqual(daily_energy_balance(EnergyRange(0,0),None),'no_profile')
+
     def test_trend(self):
         d=date(2027,1,2); before=[(d-timedelta(days=x),70) for x in (13,10)]; after=[(d-timedelta(days=x),w) for x,w in [(4,71),(1,71)]]
         self.assertEqual(weight_trend(before+after,d),'increasing')
